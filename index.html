@@ -195,8 +195,9 @@ $('main').innerHTML=themes.map(t=>`<section id="${t.id}" style="--c:${t.c};--t:$
 <script>{
 // Choix de la messagerie : tout lien de commande ouvre cette fenêtre
 const d=document.getElementById('choix'),g=i=>document.getElementById(i);let msg='';
-document.addEventListener('click',e=>{const a=e.target.closest('a[href^="https://m.me/JoyDesign.ms?text="]');if(!a||d.contains(a)||!d.showModal)return;
- e.preventDefault();msg=new URL(a.href).searchParams.get('text');g('choixm').textContent=msg;g('c-ms').href=a.href;g('c-wa').href='https://wa.me/21692338264?text='+encodeURIComponent(msg);d.showModal()});
+document.querySelectorAll('a[href^="https://m.me/JoyDesign.ms?text="]').forEach(a=>{a.dataset.msg=new URL(a.href).searchParams.get('text');a.href='#commander'});
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-msg]');if(!a||!d.showModal)return;
+ e.preventDefault();msg=a.dataset.msg;const q=encodeURIComponent(msg);g('choixm').textContent=msg;g('c-ms').href='https://m.me/JoyDesign.ms?text='+q;g('c-wa').href='https://wa.me/21692338264?text='+q;d.showModal()});
 // Instagram n'accepte pas de message prérempli : on le copie
 g('c-ig').addEventListener('click',()=>{const t=document.createElement('textarea');t.value=msg;t.readOnly=true;t.style.cssText='position:fixed;top:0;opacity:0';d.append(t);t.select();t.setSelectionRange(0,9999);try{document.execCommand('copy')}catch(e){}t.remove();try{navigator.clipboard.writeText(msg).catch(()=>{})}catch(e){}});
 d.addEventListener('click',e=>{if(e.target===d)d.close()});
